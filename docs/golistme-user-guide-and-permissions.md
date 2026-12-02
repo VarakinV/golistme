@@ -306,11 +306,36 @@ If an admin suspends your account, sign-in is refused and you are taken to
 
 ### 6.4 Update your profile and password
 
+`/my-profile` uses the same portal sidebar and two-column card layout.
+
 1. Open **My Profile** from the account menu (or go to `/my-profile`).
-2. **Profile information:** change the **Display name** or choose a new
-   **profile image** (JPEG, PNG, or WebP, under 5 MB). Click **Save changes**.
-3. **Change password:** enter **Current password**, **New password** (same
+2. **Personal information:** set **First name**, **Last name**, **Email**, and
+   **Phone**. The headshot is cropped in a square frame; drag to position and
+   use the zoom slider (zoom out is allowed to fit the image). JPEG, PNG, or
+   WebP, under 10 MB. Cropped images keep transparent empty space.
+   If you change the email, a confirmation popup asks for your **current
+   password**. After confirmation, the same popup shows the verification
+   instructions, and a pending-verification notice stays under the email
+   field. The new address is not activated immediately: a verification link
+   is sent to it, and your current email stays active until you confirm.
+   Open the link within 24 hours to switch both your sign-in email and the
+   email used for leads, reports, and notifications. Use **Resend
+   verification email** on the profile if needed. Setting the email back to
+   the current address cancels a pending change.
+3. **Agency branding** (workspace owners only): set **Company name**,
+   **Website**, and the **agency logo**. The logo is cropped in an 8:3 frame
+   (JPEG, PNG, or WebP, under 10 MB). The logo is used on reels, flyers,
+   social posts, and QR pages.
+4. **Social media** (workspace owners only): add Facebook, Instagram,
+   LinkedIn, X/Twitter, Pinterest, YouTube, Vimeo, and TikTok URLs.
+5. Each card has its own **Save changes** button: Personal information,
+   Agency branding, and Social media save independently. Headshot and logo
+   changes save immediately after cropping; no second save is required.
+6. **Change password:** enter **Current password**, **New password** (same
    five rules), and **Confirm password**. Click **Update password**.
+
+Uploads are restricted to image files. Cropped images are stored on S3 and
+used by the generated marketing assets.
 
 ---
 
@@ -521,6 +546,23 @@ Requires `VIEW_LEADS`. The **Leads** item appears in the portal sidebar.
 6. If the lead has an email address, click **Email {name}**. Write a subject
    and message and click **Send email**. The email is sent from GoList.me and
    replies go to your account email.
+
+---
+
+### 7.16 Choose a single property website
+
+Requires `MANAGE_LISTINGS` to change the template. Every listing has six
+single-property website templates.
+
+1. Open a listing and go to **Websites**, after **3D Virtual Tour**.
+2. Six template cards are shown. Exactly one is active.
+3. Turn on another template to make it active. The previous template turns
+   off automatically; the change saves immediately.
+4. Use **View public page** to open `/p/<slug>`. The public page renders the
+   active template.
+5. QR codes created after the change target the active template's property
+   page.
+6. Draft listings return the custom 404 page until they are published.
 
 ---
 
@@ -805,6 +847,31 @@ depend on them working as described until they are fixed.
 
 ## Change log
 
+- **2026-11-27:** Restored the working light/dark theme toggle with a
+  local theme provider, persisted preference, and a pre-hydration theme
+  script. This keeps the React script-tag warning fixed without disabling
+  the switcher.
+- **2026-11-25:** Added the listing **Websites** tab with six single-property
+  templates and one active template per listing. `/p/<slug>` and the Public
+  Page buttons use the active template; QR codes created afterward target the
+  matching property page. Added a branded custom 404 page and replaced the
+  theme script provider to remove the React script-tag warning. Email changes
+  now use a password-confirmation popup followed by a verification-pending
+  confirmation, while the inline pending notice remains. Profile images
+  update the portal avatars immediately through the session.
+- **2026-11-24:** `/my-profile` redesigned with the portal shell and
+  two-column cards. Realtors can manage first/last name, sign-in email
+  (current-password confirmation plus verification of the new address),
+  phone, company name, website, social profiles, square headshot, and 8:3
+  agency logo with drag/zoom cropping, including zoom out and transparent
+  empty space. Headshot/logo uploads are image-only. Reel generation falls
+  back to the account photo when a workspace headshot is not set.
+  Generated-asset deletion continues to remove S3/Remotion files.
+- **2026-11-14:** Phase 2 completed and accepted. Workspace owners can
+  upload or remove an agency logo from `/my-profile`. Reel/slideshow,
+  social-post, and PDF flyer template registries are seeded with
+  `npm run db:seed:templates`; flyer generation reads the active flyer
+  registry. Phase 3 (generator reuse and job reliability) started.
 - **2026-11-11:** Phase 2 permission pass. All listing tabs stay visible for
   assistants; actions show a consistent permission dialog. Media uploads,
   deletes, reorders, the 3D tour, and QR management require

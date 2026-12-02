@@ -30,7 +30,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     const order = await prisma.listing.findUnique({
       where: { id },
-      include: { realtor: { select: { firstName: true, lastName: true, phone: true, email: true, headshot: true, companyLogo: true } } },
+      include: { realtor: { select: { firstName: true, lastName: true, phone: true, email: true, headshot: true, companyLogo: true, owner: { select: { avatarUrl: true } } } } },
     });
     if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
 
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           name: `${r?.firstName || ''} ${r?.lastName || ''}`.trim(),
           phone: r?.phone || '',
           email: r?.email || '',
-          headshot: r?.headshot || undefined,
+          headshot: r?.headshot || r?.owner?.avatarUrl || undefined,
           logo: r?.companyLogo || undefined,
         },
         images,

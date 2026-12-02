@@ -32,6 +32,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
             headshot: true,
             companyLogo: true,
             companyName: true,
+            owner: { select: { avatarUrl: true } },
           },
         },
       },
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     const r = order.realtor as any;
     const missing: string[] = [];
-    if (!r?.headshot) missing.push('Realtor headshot');
+    if (!(r?.headshot || r?.owner?.avatarUrl)) missing.push('Realtor headshot');
     if (!r?.companyLogo) missing.push('Brokerage logo');
     if (!r?.firstName || !r?.lastName) missing.push('Realtor name');
     if (!r?.phone) missing.push('Realtor phone');

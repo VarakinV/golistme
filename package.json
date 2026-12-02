@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "db:seed:templates": "node prisma/seed-remotion.cjs && node prisma/seed-social.cjs && node prisma/seed-flyers.cjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -60,7 +61,7 @@
     "isomorphic-dompurify": "^2.28.0",
     "jszip": "^3.10.1",
     "lucide-react": "^0.540.0",
-    "next": "^16.4.3",
+    "next": "^16.4.6",
     "next-auth": "^5.0.0-beta.32",
     "next-themes": "^0.4.6",
     "nodemailer": "^8.0.11",

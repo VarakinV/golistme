@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db/prisma';
 import { resolveListingStatusUpdate } from '@/lib/listings/status';
+import { isWebsiteTemplate } from '@/lib/listings/websites';
 import { deleteListingCompletely } from '@/lib/listings/delete';
 import {
   getAuthContext,
@@ -18,7 +19,20 @@ const REALTOR_SELECT = {
   headshot: true,
   companyName: true,
   companyLogo: true,
+  owner: { select: { avatarUrl: true } },
 } as const;
+
+function withRealtorFallback(listing: any) {
+  if (!listing?.realtor) return listing;
+  const { owner, ...realtor } = listing.realtor;
+  return {
+    ...listing,
+    realtor: {
+      ...realtor,
+      headshot: realtor.headshot || owner?.avatarUrl || null,
+    },
+  };
+}
 
 async function loadListingForCaller(id: string) {
   const ctx = await getAuthContext();
@@ -30,7 +44,7 @@ async function loadListingForCaller(id: string) {
   });
   if (!listing) throw new WorkspaceAccessError('Order not found', 404);
 
-  return { ctx, listing };
+  return { ctx, listing: withRealtorFallback(listing) };
 }
 
 function errorResponse(e: unknown, fallback: string) {
@@ -95,10 +109,10 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
           ? { status: statusUpdate.status, ...statusUpdate.timestamps }
           : {}),
       },
-      include: { realtor: { select: { id: true, firstName: true, lastName: true, email: true, phone: true, headshot: true, companyName: true, companyLogo: true } } },
+      include: { realtor: { select: REALTOR_SELECT } },
     });
 
-    return NextResponse.json(updated);
+    return NextResponse.json(withRealtorFallback(updated));
   } catch (e) {
     return errorResponse(e, 'Failed to update order');
   }
@@ -177,6 +191,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
           : Number(body.bathrooms);
     if ('featuresText' in body) data.featuresText = body.featuresText ?? null;
     if ('description' in body) data.description = body.description ?? null;
+    if ('activeWebsiteTemplate' in body) {
+      const nextTemplate = Number(body.activeWebsiteTemplate);
+      if (!isWebsiteTemplate(nextTemplate)) {
+        return NextResponse.json(
+          { error: 'Invalid website template' },
+          { status: 400 }
+        );
+      }
+      data.activeWebsiteTemplate = nextTemplate;
+    }
     if ('status' in body) {
       if (!statusUpdate?.ok) {
         return NextResponse.json({ error: 'Invalid status update' }, { status: 400 });
@@ -188,10 +212,33 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     const updated = await prisma.listing.update({
       where: { id },
       data,
-      include: { realtor: { select: { id: true, firstName: true, lastName: true, email: true, phone: true, headshot: true, companyName: true, companyLogo: true } } },
+      include: { realtor: { select: REALTOR_SELECT } },
     });
 
-    return NextResponse.json(updated);
+    if ('activeWebsiteTemplate' in body) {
+      const existingPages = await prisma.propertyPage.findMany({
+        where: { orderId: id },
+        select: { template: true },
+      });
+      const existingTemplates = new Set(
+        existingPages.map((page) => page.template)
+      );
+      const missingTemplates = [1, 2, 3, 4, 5, 6].filter(
+        (template) => !existingTemplates.has(template)
+      );
+      if (missingTemplates.length) {
+        await prisma.propertyPage.createMany({
+          data: missingTemplates.map((template) => ({
+            orderId: id,
+            template,
+            urlPath: `/property/${id}/v${template}`,
+            published: true,
+          })),
+        });
+      }
+    }
+
+    return NextResponse.json(withRealtorFallback(updated));
   } catch (e) {
     return errorResponse(e, 'Failed to update order');
   }

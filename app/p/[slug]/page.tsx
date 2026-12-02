@@ -83,7 +83,10 @@ export default async function PublicPropertyPage({
   if (!listing || listing.status === 'DRAFT') notFound();
 
   const url = await baseUrl();
-  const template = listing.propertyPages?.find((page) => page.published)?.template ?? 1;
+  const template =
+    listing.activeWebsiteTemplate ||
+    listing.propertyPages?.find((page) => page.published)?.template ||
+    1;
   const heroUrl = listing.photos[0]?.url || listing.photos[0]?.urlMls || undefined;
   const area = listing.propertyCity?.trim() || '';
 

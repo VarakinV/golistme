@@ -49,7 +49,10 @@ export async function POST(request: NextRequest) {
 
     let propertyPageId = parsed.data.propertyPageId || null;
     if (!propertyPageId && order.propertyPages.length > 0) {
-      propertyPageId = order.propertyPages[0].id;
+      const activePage = order.propertyPages.find(
+        (page) => page.template === order.activeWebsiteTemplate
+      );
+      propertyPageId = activePage?.id || order.propertyPages[0].id;
     }
 
     const qrCode = await prisma.qRCode.create({

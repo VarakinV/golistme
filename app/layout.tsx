@@ -48,6 +48,9 @@ export default function RootLayout({
         className="font-[family-name:var(--font-inter)]"
         suppressHydrationWarning
       >
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`try{var t=localStorage.getItem('theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark'}}catch(e){}`}
+        </Script>
         {/* Google Tag Manager (script) — only when a GoList GTM ID is configured */}
         {process.env.NEXT_PUBLIC_GTM_ID ? (
           <Script id="gtm-base" strategy="afterInteractive">

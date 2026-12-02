@@ -36,6 +36,7 @@ model User {
   image         String?
   emailVerified DateTime?
   avatarUrl     String?
+  pendingEmail  String?
 
   platformRole PlatformRole @default(USER)
   status       UserStatus   @default(ACTIVE)
@@ -251,6 +252,7 @@ model Listing {
 
   slug   String        @unique
   status ListingStatus @default(DRAFT)
+  activeWebsiteTemplate Int @default(1)
 
   publishedAt DateTime?
   soldAt      DateTime?
@@ -528,6 +530,21 @@ model OrderFlyer {
 
   @@index([orderId, status])
   @@index([jobId])
+}
+
+model FlyerTemplate {
+  id          String   @id @default(cuid())
+  variantKey  String   @unique
+  status      String   @default("draft")
+  name        String
+  description String?
+  pageWidth   Int      @default(1275)
+  pageHeight  Int      @default(1650)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
 }
 
 model SocialPostTemplate {

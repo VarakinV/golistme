@@ -42,6 +42,7 @@ const ROUTE_META: { prefix: string; meta: PortalRouteMeta }[] = [
   { prefix: '/portal/qr-codes', meta: { title: 'My QR Codes', subtitle: 'Manage QR codes for your property listings' } },
   { prefix: '/portal/leads', meta: { title: 'Leads', subtitle: 'View and contact people interested in your listings' } },
   { prefix: '/portal/team', meta: { title: 'My Team', subtitle: 'Invite and manage workspace assistants' } },
+  { prefix: '/my-profile', meta: { title: 'My Profile', subtitle: 'Manage your personal information and agency branding' } },
   { prefix: '/portal', meta: { title: 'Customer Portal', subtitle: 'Access your listings and marketing tools' } },
 ];
 

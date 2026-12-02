@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth/auth";
 import { prisma } from "@/lib/db/prisma";
 import {
   createEmailVerificationToken,
+  sendEmailChangeVerificationEmail,
   sendVerificationEmail,
 } from "@/lib/auth/email-verification";
 
@@ -16,14 +17,21 @@ export async function POST() {
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
-      select: { email: true, name: true, emailVerified: true, status: true },
+      select: {
+        email: true,
+        name: true,
+        emailVerified: true,
+        status: true,
+        pendingEmail: true,
+      },
     });
 
     if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
     if (user.status !== "ACTIVE") {
       return NextResponse.json({ error: "Account is not active" }, { status: 403 });
     }
-    if (user.emailVerified) {
+
+    if (user.emailVerified && !user.pendingEmail) {
       return NextResponse.json({ alreadyVerified: true });
     }
 
@@ -40,14 +48,25 @@ export async function POST() {
     }
 
     const token = await createEmailVerificationToken(userId);
-    const sent = await sendVerificationEmail({
-      to: user.email,
-      name: user.name,
-      token,
-    });
+    const sent = user.pendingEmail
+      ? await sendEmailChangeVerificationEmail({
+          to: user.pendingEmail,
+          name: user.name,
+          token,
+        })
+      : await sendVerificationEmail({
+          to: user.email,
+          name: user.name,
+          token,
+        });
 
     return NextResponse.json(
-      { ok: sent.ok, skipped: sent.skipped, error: sent.error },
+      {
+        ok: sent.ok,
+        skipped: sent.skipped,
+        error: sent.error,
+        pending: Boolean(user.pendingEmail),
+      },
       { status: sent.ok ? 200 : 502 }
     );
   } catch (e) {

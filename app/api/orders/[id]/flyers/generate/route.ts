@@ -32,6 +32,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
             email: true,
             headshot: true,
             companyLogo: true,
+            owner: { select: { avatarUrl: true } },
           },
         },
       },
@@ -46,7 +47,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     // Validate required fields for flyers
     const missing: string[] = [];
     const r = order.realtor as any;
-    if (!r?.headshot) missing.push('Realtor headshot');
+    if (!(r?.headshot || r?.owner?.avatarUrl)) missing.push('Realtor headshot');
     if (!r?.companyLogo) missing.push('Brokerage logo');
     if (!r?.firstName || !r?.lastName) missing.push('Realtor name');
     if (!r?.phone) missing.push('Realtor phone');
@@ -59,7 +60,22 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (missing.length) return NextResponse.json({ error: 'Missing fields', missing }, { status: 400 });
 
 
-    const variants: Array<'f1' | 'f2' | 'f3'> = ['f1', 'f2', 'f3'];
+    const supported = new Set(['f1', 'f2', 'f3']);
+    let variantKeys: string[] = [];
+    try {
+      const templates = await prisma.flyerTemplate.findMany({
+        where: { status: 'active' },
+        orderBy: { sortOrder: 'asc' },
+        select: { variantKey: true },
+      });
+      variantKeys = templates
+        .map((template) => template.variantKey)
+        .filter((variantKey) => supported.has(variantKey));
+    } catch {
+      // FlyerTemplate table not available yet; fall back to built-in variants.
+    }
+    if (variantKeys.length === 0) variantKeys = ['f1', 'f2', 'f3'];
+    const variants = [...new Set(variantKeys)].slice(0, 3) as Array<'f1' | 'f2' | 'f3'>;
 
     // Create DB rows as QUEUED
     const created = await prisma.$transaction(

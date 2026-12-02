@@ -89,7 +89,7 @@ export function buildRenderMeta(order: any, sources: { url: string }[], musicTra
     bathrooms: order.bathrooms || 0,
     sqft: order.propertySize || 0,
     realtorPhone: rinfo?.phone || '',
-    realtorHeadshot: rinfo?.headshot || '',
+    realtorHeadshot: rinfo?.headshot || rinfo?.owner?.avatarUrl || '',
     realtorLogo: rinfo?.companyLogo || '',
     realtorName: `${rinfo?.firstName || ''} ${rinfo?.lastName || ''}`.trim(),
     musicTrackUrl,
@@ -107,7 +107,7 @@ export async function buildRemotionThumbnailContext(reel: {
   const order = await prisma.listing.findUnique({
     where: { id: reel.orderId },
     include: {
-      realtor: { select: { id: true, firstName: true, lastName: true, phone: true, headshot: true, companyLogo: true } },
+      realtor: { select: { id: true, firstName: true, lastName: true, phone: true, headshot: true, companyLogo: true, owner: { select: { avatarUrl: true } } } },
     },
   });
   if (!order) throw new Error(`Order not found: ${reel.orderId}`);
@@ -138,7 +138,7 @@ async function startSingleReel(reel: any) {
   const order = await prisma.listing.findUnique({
     where: { id: reel.orderId },
     include: {
-      realtor: { select: { id: true, firstName: true, lastName: true, phone: true, headshot: true, companyLogo: true } },
+      realtor: { select: { id: true, firstName: true, lastName: true, phone: true, headshot: true, companyLogo: true, owner: { select: { avatarUrl: true } } } },
     },
   });
   if (!order) throw new Error(`Order not found: ${reel.orderId}`);

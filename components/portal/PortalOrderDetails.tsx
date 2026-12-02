@@ -37,10 +37,13 @@ import {
   Clapperboard,
   Share2,
   FileText,
+  Globe,
+  ExternalLink,
 } from 'lucide-react';
 import { StatusPill } from '@/components/admin/ui/status-pill';
 import { OrderQRCodes } from '@/components/orders/OrderQRCodes';
 import { DeleteListingButton } from '@/components/portal/delete-listing-button';
+import { ListingWebsites } from '@/components/orders/ListingWebsites';
 import { requestPermission, showErrorDialog } from '@/lib/ui/feedback';
 
 interface Order {
@@ -68,6 +71,7 @@ interface Order {
   description?: string | null;
   status: 'DRAFT' | 'ACTIVE' | 'SOLD';
   slug: string;
+  activeWebsiteTemplate?: number;
 }
 
 export function PortalOrderDetails({
@@ -85,7 +89,16 @@ export function PortalOrderDetails({
 }) {
   const [order, setOrder] = useState<Order | null>(null);
   const [tab, setTab] = useState<
-    'property' | 'photos' | 'videos' | 'floor' | 'reels' | 'flyers' | 'social' | 'embed' | 'qr'
+    | 'property'
+    | 'photos'
+    | 'videos'
+    | 'floor'
+    | 'reels'
+    | 'flyers'
+    | 'social'
+    | 'embed'
+    | 'websites'
+    | 'qr'
   >('property');
   const [photoRefresh, setPhotoRefresh] = useState(0);
   const [videoRefresh, setVideoRefresh] = useState(0);
@@ -101,6 +114,7 @@ export function PortalOrderDetails({
     | 'flyers'
     | 'social'
     | 'embed'
+    | 'websites'
     | 'qr';
   type TabDef = { key: TabKey; label: string; icon: React.ElementType };
 
@@ -113,6 +127,7 @@ export function PortalOrderDetails({
     { key: 'flyers', label: 'Flyers', icon: FileText },
     { key: 'social', label: 'Social Posts', icon: Share2 },
     { key: 'embed', label: '3D Virtual Tour', icon: Link2 },
+    { key: 'websites', label: 'Websites', icon: Globe },
     { key: 'qr', label: 'QR Codes', icon: QrCode },
   ];
 
@@ -185,12 +200,19 @@ export function PortalOrderDetails({
           </div>
         </div>
         {order && (
-          <DeleteListingButton
-            listingId={order.id}
-            listingLabel={order.propertyFormattedAddress || order.propertyAddress}
-            redirectTo="/portal/orders"
-            canDelete={canManageListings}
-          />
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/p/${order.slug}`} target="_blank">
+                <ExternalLink className="mr-2 h-4 w-4" /> Public Page
+              </Link>
+            </Button>
+            <DeleteListingButton
+              listingId={order.id}
+              listingLabel={order.propertyFormattedAddress || order.propertyAddress}
+              redirectTo="/portal/orders"
+              canDelete={canManageListings}
+            />
+          </div>
         )}
       </div>
 
@@ -711,6 +733,16 @@ export function PortalOrderDetails({
               canManage={canManageListings}
             />
           </div>
+        )}
+
+        {tab === 'websites' && order && (
+          <ListingWebsites
+            orderId={order.id}
+            slug={order.slug}
+            activeTemplate={order.activeWebsiteTemplate ?? 1}
+            canManage={canManageListings}
+            onUpdated={(updated) => setOrder(updated)}
+          />
         )}
 
         {tab === 'qr' && order && (

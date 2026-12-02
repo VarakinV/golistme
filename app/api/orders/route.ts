@@ -156,12 +156,12 @@ export async function POST(req: NextRequest) {
 
     // Automatically create three PropertyPage variants for this order
     await prisma.propertyPage.createMany({
-      data: [
-        { orderId: order.id, template: 1, urlPath: `/property/${order.id}/v1`, published: true },
-        { orderId: order.id, template: 2, urlPath: `/property/${order.id}/v2`, published: true },
-        { orderId: order.id, template: 3, urlPath: `/property/${order.id}/v3`, published: true },
-      ],
-      skipDuplicates: true,
+      data: [1, 2, 3, 4, 5, 6].map((template) => ({
+        orderId: order.id,
+        template,
+        urlPath: `/property/${order.id}/v${template}`,
+        published: true,
+      })),
     });
 
     return NextResponse.json(order, { status: 201 });

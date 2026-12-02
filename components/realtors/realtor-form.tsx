@@ -25,6 +25,7 @@ const formSchema = z.object({
   email: z.string().email('Invalid email address'),
   phone: z.string().optional(),
   companyName: z.string().optional(),
+  websiteUrl: z.string().optional(),
   facebookUrl: z.string().optional(),
   linkedinUrl: z.string().optional(),
   instagramUrl: z.string().optional(),
@@ -46,6 +47,7 @@ interface RealtorFormProps {
     phone?: string | null;
     headshot?: string | null;
     companyName?: string | null;
+    websiteUrl?: string | null;
     companyLogo?: string | null;
     facebookUrl?: string | null;
     linkedinUrl?: string | null;
@@ -92,6 +94,7 @@ export function RealtorForm({
       email: realtor?.email || '',
       phone: realtor?.phone || '',
       companyName: realtor?.companyName || '',
+      websiteUrl: realtor?.websiteUrl || '',
       facebookUrl: realtor?.facebookUrl || '',
       linkedinUrl: realtor?.linkedinUrl || '',
       instagramUrl: realtor?.instagramUrl || '',
@@ -496,6 +499,24 @@ export function RealtorForm({
               <FormLabel>Company Name</FormLabel>
               <FormControl>
                 <Input {...field} disabled={isLoading} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="websiteUrl"
+          render={({ field }) => (
+            <FormItem className="col-span-2">
+              <FormLabel>Website</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  placeholder="https://example.com"
+                  disabled={isLoading}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -13,6 +13,20 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL("/verify-email?error=invalid", req.url));
   }
 
+  if ("error" in result) {
+    const target = session?.user
+      ? "/my-profile?emailChangeError=email_taken"
+      : "/login?emailChangeError=email_taken";
+    return NextResponse.redirect(new URL(target, req.url));
+  }
+
+  if (result.emailChanged) {
+    const target = session?.user
+      ? "/my-profile?emailChanged=1"
+      : "/login?emailChanged=1";
+    return NextResponse.redirect(new URL(target, req.url));
+  }
+
   return NextResponse.redirect(
     new URL(session?.user ? "/portal?verified=1" : "/login?verified=1", req.url)
   );

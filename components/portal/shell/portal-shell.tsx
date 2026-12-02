@@ -75,7 +75,9 @@ export function PortalShell({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { status } = useSession();
+  const { data: session, status } = useSession();
+  const sessionUser = session?.user as any;
+  const currentUser = sessionUser ?? user;
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [switching, setSwitching] = useState(false);
@@ -134,8 +136,8 @@ export function PortalShell({
     );
   }
 
-  const name = user?.name || user?.email || 'Client';
-  const initials = initialsOf(user?.name, user?.email);
+  const name = currentUser?.name || currentUser?.email || 'Client';
+  const initials = initialsOf(currentUser?.name, currentUser?.email);
   const { title, subtitle } = getPortalRouteMeta(pathname);
 
   return (
@@ -322,9 +324,9 @@ export function PortalShell({
                 className="relative rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brick-500"
               >
                 <Avatar className="h-[34px] w-[34px]">
-                  {user?.avatarUrl || user?.image ? (
+                  {currentUser?.avatarUrl || currentUser?.image ? (
                     <AvatarImage
-                      src={user?.avatarUrl || user?.image}
+                      src={currentUser?.avatarUrl || currentUser?.image}
                       alt={name}
                     />
                   ) : (
@@ -419,9 +421,9 @@ export function PortalShell({
                   className="relative rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brick-500"
                 >
                   <Avatar className="h-[34px] w-[34px]">
-                    {user?.avatarUrl || user?.image ? (
+                    {currentUser?.avatarUrl || currentUser?.image ? (
                       <AvatarImage
-                        src={user?.avatarUrl || user?.image}
+                        src={currentUser?.avatarUrl || currentUser?.image}
                         alt={name}
                       />
                     ) : (
